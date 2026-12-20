@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# Virtual environment
+.venv/
+venv/
+
+# API keys and secrets
+build_config.py
+.env
+
+# Build files
+build/
+dist/
+*.spec
+
+# Logs and temporary files
+*.log
+temp/
