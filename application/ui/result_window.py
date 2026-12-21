@@ -22,6 +22,9 @@ class ResultWindow(QMainWindow):
             | Qt.WindowStaysOnTopHint
         )
 
+        # Полностью прозрачный фон окна.
+        self.setAttribute(Qt.WA_TranslucentBackground, True)
+
         self.setWindowTitle("UpdateAI")
         self.resize(380, 180)
         self.setMinimumSize(300, 120)
@@ -29,33 +32,35 @@ class ResultWindow(QMainWindow):
 
         self.setStyleSheet("""
             QMainWindow {
-                background-color: #20232b;
-                border: 1px solid #414653;
-                border-radius: 12px;
+                background: transparent;
+                border: none;
             }
 
             QWidget {
-                color: #e8eaf0;
+                background: transparent;
+                color: #D0D0D0;
                 font-family: Segoe UI;
                 font-size: 10pt;
             }
 
             QLabel#title {
+                background: transparent;
                 font-size: 12pt;
                 font-weight: bold;
-                color: white;
+                color: #D0D0D0;
             }
 
             QLabel#time {
-                color: #9299a8;
+                background: transparent;
+                color: #B0B0B0;
                 font-size: 9pt;
             }
 
             QTextEdit {
-                background-color: transparent;
+                background: transparent;
                 border: none;
                 padding: 2px;
-                color: #f0f2f7;
+                color: #D0D0D0;
                 font-size: 10pt;
                 selection-background-color: #526ee8;
             }
@@ -66,7 +71,7 @@ class ResultWindow(QMainWindow):
             }
 
             QScrollBar::handle:vertical {
-                background: #596174;
+                background: #808080;
                 border-radius: 2px;
             }
 
@@ -111,8 +116,6 @@ class ResultWindow(QMainWindow):
         self.hide_timer.timeout.connect(self.hide)
 
     def position_window(self):
-        """Размещает окно в правом нижнем углу экрана."""
-
         screen = QApplication.primaryScreen()
 
         if screen is None:
@@ -126,16 +129,9 @@ class ResultWindow(QMainWindow):
         self.move(x, y)
 
     def show_message(self, text: str):
-        """Показывает сообщение на 15 секунд."""
-
         self.result_text.setPlainText(text)
         self.time_label.setText("Только что")
-
-        self.position_window()
-        self.show()
-        self.raise_()
-
-        self.hide_timer.start()
+        self.hide_timer.stop()
 
     def set_result(self, text: str):
         self.show_message(text)
@@ -150,8 +146,6 @@ class ResultWindow(QMainWindow):
             self.time_label.setText("Ответ")
 
     def toggle_visibility(self):
-        """Показывает или скрывает окно по Alt + B."""
-
         if self.isVisible():
             self.hide_timer.stop()
             self.hide()

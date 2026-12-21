@@ -1,6 +1,7 @@
 
 import base64
 import mimetypes
+import sys
 from pathlib import Path
 
 import httpx
@@ -20,6 +21,39 @@ class DeepSeekClient:
         self.timeout = 120.0
 
     @staticmethod
+    def load_instructions() -> str:
+        """Загружает системные инструкции в кодировке UTF-8."""
+
+        possible_paths = []
+
+        # Путь для собранного приложения PyInstaller.
+        if hasattr(sys, "_MEIPASS"):
+            possible_paths.append(
+                Path(sys._MEIPASS) / "INSTRUCTIONS.md"
+            )
+
+        # Путь для обычного запуска из исходного проекта.
+        project_root = Path(__file__).resolve().parents[2]
+        possible_paths.append(project_root / "INSTRUCTIONS.md")
+
+        for path in possible_paths:
+            if path.is_file():
+                instructions = path.read_text(
+                    encoding="utf-8-sig"
+                ).strip()
+
+                if instructions:
+                    return instructions
+
+                raise RuntimeError(
+                    "Файл INSTRUCTIONS.md пуст."
+                )
+
+        raise FileNotFoundError(
+            "Не найден файл INSTRUCTIONS.md."
+        )
+
+    @staticmethod
     def encode_image(image_path: str) -> str:
         path = Path(image_path)
 
@@ -31,7 +65,9 @@ class DeepSeekClient:
         mime_type, _ = mimetypes.guess_type(path.name)
 
         if not mime_type or not mime_type.startswith("image/"):
-            raise ValueError("Неподдерживаемый формат изображения.")
+            raise ValueError(
+                "Неподдерживаемый формат изображения."
+            )
 
         image_data = base64.b64encode(
             path.read_bytes()
@@ -41,6 +77,7 @@ class DeepSeekClient:
 
     def analyze_image(self, image_path: str) -> str:
         image_url = self.encode_image(image_path)
+        instructions = self.load_instructions()
 
         headers = {
             "Authorization": f"Bearer {API_KEY}",
@@ -52,25 +89,17 @@ class DeepSeekClient:
             "messages": [
                 {
                     "role": "system",
-                    "content": (
-                        "Ты краткий и точный помощник. "
-                        "Анализируй изображения, скриншоты, код и ошибки. "
-                        "Отвечай на русском языке. "
-                        "Пиши только самое важное, обычно 1–3 предложения. "
-                        "Не используй вступления, повторы и лишние пояснения. "
-                        "Если на скриншоте задача — сразу дай решение. "
-                        "Если показана ошибка — назови причину и способ исправления. "
-                        "Если изображён код — укажи главное замечание или исправление. "
-                        "Используй более длинный ответ только тогда, "
-                        "когда без него невозможно дать полезное решение."
-                    ),
+                    "content": instructions,
                 },
                 {
                     "role": "user",
                     "content": [
                         {
                             "type": "text",
-                            "text": "Кратко проанализируй этот скриншот.",
+                            "text": (
+                                "Проанализируй этот скриншот. "
+                                "Дай краткий и точный итоговый ответ."
+                            ),
                         },
                         {
                             "type": "image_url",
@@ -81,6 +110,10 @@ class DeepSeekClient:
                     ],
                 },
             ],
+            "thinking": {
+                "type": "enabled"
+            },
+            "reasoning_effort": "max",
             "stream": False,
         }
 
@@ -102,11 +135,12 @@ class DeepSeekClient:
                     "DeepSeek API вернул пустой ответ."
                 )
 
-            content = choices[0].get("message", {}).get("content")
+            message = choices[0].get("message", {})
+            content = message.get("content")
 
             if not isinstance(content, str) or not content.strip():
                 raise RuntimeError(
-                    "В ответе DeepSeek отсутствует текст."
+                    "В ответе DeepSeek отсутствует итоговый текст."
                 )
 
             return content.strip()
