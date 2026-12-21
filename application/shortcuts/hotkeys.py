@@ -12,6 +12,8 @@ WM_HOTKEY = 0x0312
 MOD_ALT = 0x0001
 MOD_NOREPEAT = 0x4000
 
+# Виртуальные коды физических клавиш.
+# Работают независимо от русской или английской раскладки.
 VK_M = 0x4D
 VK_B = 0x42
 
@@ -81,8 +83,8 @@ class GlobalHotkey(QObject):
             return
 
         hotkeys = [
-            (HOTKEY_CAPTURE_ID, VK_M, "Alt + M"),
-            (HOTKEY_TOGGLE_ID, VK_B, "Alt + B"),
+            (HOTKEY_CAPTURE_ID, VK_M, "Alt + M / Alt + Ь"),
+            (HOTKEY_TOGGLE_ID, VK_B, "Alt + B / Alt + И"),
         ]
 
         try:

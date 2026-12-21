@@ -45,7 +45,7 @@ class ResultWindow(QMainWindow):
 
             QLabel#title {
                 background: transparent;
-                font-size: 12pt;
+                font-size: 9pt;
                 font-weight: bold;
                 color: #D0D0D0;
             }
