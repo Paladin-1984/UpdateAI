@@ -12,13 +12,13 @@ WM_HOTKEY = 0x0312
 MOD_ALT = 0x0001
 MOD_NOREPEAT = 0x4000
 
-# Виртуальные коды физических клавиш.
-# Работают независимо от русской или английской раскладки.
 VK_M = 0x4D
 VK_B = 0x42
+VK_N = 0x4E
 
 HOTKEY_CAPTURE_ID = 1
 HOTKEY_TOGGLE_ID = 2
+HOTKEY_MEDIUM_ID = 3
 
 
 class MSG(ctypes.Structure):
@@ -35,11 +35,17 @@ class MSG(ctypes.Structure):
 
 class HotkeyFilter(QAbstractNativeEventFilter):
 
-    def __init__(self, capture_callback, toggle_callback):
+    def __init__(
+        self,
+        capture_callback,
+        toggle_callback,
+        medium_callback,
+    ):
         super().__init__()
 
         self.capture_callback = capture_callback
         self.toggle_callback = toggle_callback
+        self.medium_callback = medium_callback
 
     def nativeEventFilter(self, event_type, message):
         if event_type in (
@@ -58,6 +64,10 @@ class HotkeyFilter(QAbstractNativeEventFilter):
                     self.toggle_callback()
                     return True, 0
 
+                if msg.wParam == HOTKEY_MEDIUM_ID:
+                    self.medium_callback()
+                    return True, 0
+
         return False, 0
 
 
@@ -65,6 +75,7 @@ class GlobalHotkey(QObject):
 
     capture_requested = Signal()
     toggle_requested = Signal()
+    medium_capture_requested = Signal()
 
     def __init__(self, application):
         super().__init__()
@@ -74,6 +85,7 @@ class GlobalHotkey(QObject):
         self.event_filter = HotkeyFilter(
             self.capture_requested.emit,
             self.toggle_requested.emit,
+            self.medium_capture_requested.emit,
         )
 
         self.registered_ids = []
@@ -83,8 +95,9 @@ class GlobalHotkey(QObject):
             return
 
         hotkeys = [
-            (HOTKEY_CAPTURE_ID, VK_M, "Alt + M / Alt + Ь"),
-            (HOTKEY_TOGGLE_ID, VK_B, "Alt + B / Alt + И"),
+            (HOTKEY_CAPTURE_ID, VK_M, "Alt + M"),
+            (HOTKEY_TOGGLE_ID, VK_B, "Alt + B"),
+            (HOTKEY_MEDIUM_ID, VK_N, "Alt + N"),
         ]
 
         try:

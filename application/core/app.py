@@ -9,12 +9,12 @@ from application.api.worker import AnalysisWorker
 from application.shortcuts.hotkeys import GlobalHotkey
 
 
-class UpdateAI:
-    """Главный класс приложения UpdateAI."""
+class Egeria:
+    """Главный класс приложения Egeria."""
 
     def __init__(self):
         self.qt_app = QApplication(sys.argv)
-        self.qt_app.setApplicationName("UpdateAI")
+        self.qt_app.setApplicationName("Egeria")
         self.qt_app.setQuitOnLastWindowClosed(False)
 
         self.window = ResultWindow()
@@ -25,24 +25,23 @@ class UpdateAI:
 
         self.hotkey = GlobalHotkey(self.qt_app)
 
-        # Alt + M — захват экрана.
         self.hotkey.capture_requested.connect(
             self.start_analysis
         )
 
-        # Alt + B — показать или скрыть окно.
+        self.hotkey.medium_capture_requested.connect(
+            lambda: self.start_analysis("INSTRUCTIONS_MEDIUM.md")
+        )
+
         self.hotkey.toggle_requested.connect(
             self.window.toggle_visibility
         )
 
-        # Закрытие приложения освобождает ресурсы.
         self.qt_app.aboutToQuit.connect(
             self.cleanup
         )
 
-    def start_analysis(self):
-        """Создаёт скриншот и запускает анализ."""
-
+    def start_analysis(self, instructions_file="INSTRUCTIONS.md"):
         if self.worker is not None:
             return
 
@@ -54,7 +53,8 @@ class UpdateAI:
             )
 
             self.worker = AnalysisWorker(
-                self.active_image_path
+                self.active_image_path,
+                instructions_file,
             )
 
             self.worker.finished_successfully.connect(
@@ -76,19 +76,13 @@ class UpdateAI:
             self.cleanup_image()
 
     def on_analysis_success(self, result: str):
-        """Показывает ответ и копирует его."""
-
         QApplication.clipboard().setText(result)
         self.window.show_message(result)
 
     def on_analysis_error(self, message: str):
-        """Показывает ошибку."""
-
         self.window.set_error(message)
 
     def on_worker_finished(self):
-        """Освобождает ресурсы после завершения потока."""
-
         worker = self.worker
         self.worker = None
 
@@ -98,8 +92,6 @@ class UpdateAI:
             worker.deleteLater()
 
     def cleanup_image(self):
-        """Удаляет временный скриншот."""
-
         if self.active_image_path:
             self.screen_capture.delete_capture(
                 self.active_image_path
@@ -108,20 +100,15 @@ class UpdateAI:
             self.active_image_path = None
 
     def cleanup(self):
-        """Освобождает ресурсы приложения."""
-
         self.hotkey.unregister()
         self.cleanup_image()
 
     def run(self):
-        """Запускает UpdateAI."""
-
         try:
             self.hotkey.register()
         except RuntimeError as error:
             self.window.set_error(str(error))
 
-        # Окно изначально скрыто.
         self.window.hide()
 
         return self.qt_app.exec()

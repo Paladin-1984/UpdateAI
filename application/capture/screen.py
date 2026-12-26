@@ -18,7 +18,7 @@ class ScreenCapture:
         """
         temp_file = tempfile.NamedTemporaryFile(
             suffix=".png",
-            prefix="updateai_",
+            prefix="egeria_",
             delete=False
         )
 

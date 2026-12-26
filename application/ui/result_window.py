@@ -22,10 +22,9 @@ class ResultWindow(QMainWindow):
             | Qt.WindowStaysOnTopHint
         )
 
-        # Полностью прозрачный фон окна.
         self.setAttribute(Qt.WA_TranslucentBackground, True)
 
-        self.setWindowTitle("UpdateAI")
+        self.setWindowTitle("Egeria")
         self.resize(380, 180)
         self.setMinimumSize(300, 120)
         self.setMaximumSize(500, 350)
@@ -90,7 +89,7 @@ class ResultWindow(QMainWindow):
 
         header = QHBoxLayout()
 
-        title = QLabel("UpdateAI")
+        title = QLabel("Egeria")
         title.setObjectName("title")
 
         self.time_label = QLabel("Ответ")

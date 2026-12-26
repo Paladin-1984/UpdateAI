@@ -1,6 +1,6 @@
-# UpdateAI
+# Egeria
 
-**UpdateAI** — компактное приложение для Windows, позволяющее захватывать содержимое экрана, отправлять изображение в DeepSeek AI и получать краткий ответ в виде небольшого всплывающего окна.
+**Egeria** — компактное приложение для Windows, позволяющее захватывать содержимое экрана, отправлять изображение в DeepSeek AI и получать краткий ответ в виде небольшого всплывающего окна.
 
 ## Важно об ограничениях проекта в самом конце
 
@@ -19,8 +19,9 @@
 
 | Комбинация | Действие |
 |---|---|
-| `Alt + M` | Захват экрана и отправка на анализ |
-| `Alt + B` | Показать или скрыть окно UpdateAI |
+| `Alt + M` | Захват экрана и краткий ответ |
+| `Alt + N` | Захват экрана и ответ средней развёрнутости |
+| `Alt + B` | Показать или скрыть окно Egeria |
 
 После получения ответа приложение автоматически показывает результат и копирует его в буфер обмена.
 
@@ -154,13 +155,13 @@ python -m PyInstaller --version
 Сначала рекомендуется собрать приложение с консолью, чтобы видеть возможные ошибки:
 
 ```powershell
-python -m PyInstaller --noconfirm --clean --onedir --name UpdateAI --hidden-import=build_config main.py
+python -m PyInstaller --noconfirm --clean --onedir --name Egeria --hidden-import=build_config main.py
 ```
 
 После завершения сборки запустите:
 
 ```powershell
-.\dist\UpdateAI\UpdateAI.exe
+.\dist\Egeria\Egeria.exe
 ```
 
 Проверьте работу горячих клавиш и анализ скриншотов.
@@ -170,7 +171,7 @@ python -m PyInstaller --noconfirm --clean --onedir --name UpdateAI --hidden-impo
 Если тестовая сборка работает корректно, выполните:
 
 ```powershell
-python -m PyInstaller --noconfirm --clean --windowed --onedir --name UpdateAI --hidden-import=build_config main.py
+python -m PyInstaller --noconfirm --clean --windowed --onedir --name Egeria --hidden-import=build_config main.py
 ```
 
 Параметры:
@@ -179,7 +180,7 @@ python -m PyInstaller --noconfirm --clean --windowed --onedir --name UpdateAI --
 - `--clean` — очистить временные данные предыдущей сборки.
 - `--windowed` — не открывать консоль при запуске.
 - `--onedir` — собрать приложение в отдельную папку.
-- `--name UpdateAI` — задать имя приложения.
+- `--name Egeria` — задать имя приложения.
 - `--hidden-import=build_config` — явно включить конфигурационный модуль в сборку.
 
 ### 9.4. Где находится готовое приложение
@@ -187,40 +188,40 @@ python -m PyInstaller --noconfirm --clean --windowed --onedir --name UpdateAI --
 После успешной компиляции появится структура:
 
 ```text
-UpdateAI/
+Egeria/
 │
 ├── build/
 ├── dist/
-│   └── UpdateAI/
+│   └── Egeria/
 │       ├── _internal/
-│       └── UpdateAI.exe
+│       └── Egeria.exe
 │
-└── UpdateAI.spec
+└── Egeria.spec
 ```
 
 Запуск приложения:
 
 ```powershell
-.\dist\UpdateAI\UpdateAI.exe
+.\dist\Egeria\Egeria.exe
 ```
 
-**Важно:** при сборке `--onedir` нельзя переносить только `UpdateAI.exe`. Необходимо копировать всю папку `dist\UpdateAI`, включая `_internal`.
+**Важно:** при сборке `--onedir` нельзя переносить только `Egeria.exe`. Необходимо копировать всю папку `dist\Egeria`, включая `_internal`.
 
 ### 9.5. Подготовка к переносу на USB
 
 Создайте папку для переносимой версии:
 
 ```powershell
-New-Item -ItemType Directory -Force .\USB_UpdateAI
+New-Item -ItemType Directory -Force .\USB_Egeria
 ```
 
 Скопируйте туда всю сборку:
 
 ```powershell
-Copy-Item .\dist\UpdateAI\* .\USB_UpdateAI\ -Recurse -Force
+Copy-Item .\dist\Egeria\* .\USB_Egeria\ -Recurse -Force
 ```
 
-После этого скопируйте папку `USB_UpdateAI` на флешку.
+После этого скопируйте папку `USB_Egeria` на флешку.
 
 Проверьте запуск приложения с USB на другом компьютере.
 
@@ -241,10 +242,10 @@ Copy-Item .\dist\UpdateAI\* .\USB_UpdateAI\ -Recurse -Force
 
 ## 11. Использование приложения
 
-1. Запустите UpdateAI.
+1. Запустите Egeria.
 2. Откройте нужное приложение, документ, страницу или задачу.
 3. Нажмите `Alt + M`.
-4. UpdateAI сделает снимок рабочего стола.
+4. Egeria сделает снимок рабочего стола.
 5. Изображение будет отправлено в DeepSeek для анализа.
 6. После получения ответа появится небольшое окно.
 7. Ответ автоматически скопируется в буфер обмена.
@@ -254,7 +255,7 @@ Copy-Item .\dist\UpdateAI\* .\USB_UpdateAI\ -Recurse -Force
 ## 12. Структура проекта
 
 ```text
-UpdateAI/
+Egeria/
 │
 ├── application/
 │   ├── api/
@@ -282,7 +283,7 @@ UpdateAI/
 
 ## 13. Текущий статус проекта
 
-UpdateAI находится на стадии рабочего прототипа.
+Egeria находится на стадии рабочего прототипа.
 
 Не работает русская расскладка 
 
@@ -290,4 +291,7 @@ UpdateAI находится на стадии рабочего прототип�
 
 Интеграция с браузерами Chrome и Firefox пока не реализована.
 
-оддержка системного трея и дальнейшее расширение приложения планируются в следующих версиях.
+Поддержка системного трея и дальнейшее расширение приложения планируются в следующих версиях.
+
+
+

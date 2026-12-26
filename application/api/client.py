@@ -13,7 +13,7 @@ class DeepSeekClient:
     """Клиент для анализа скриншотов через DeepSeek."""
 
     def __init__(self):
-        if not API_KEY or API_KEY == "ВСТАВЬ_СВОЙ_DEEPSEEK_API_KEY":
+        if not API_KEY or "DEEPSEEK_API_KEY" in API_KEY:
             raise RuntimeError("Не настроен API-ключ DeepSeek.")
 
         self.api_url = f"{API_BASE_URL.rstrip('/')}/chat/completions"
@@ -21,20 +21,26 @@ class DeepSeekClient:
         self.timeout = 120.0
 
     @staticmethod
-    def load_instructions() -> str:
-        """Загружает системные инструкции в кодировке UTF-8."""
+    def load_instructions(filename: str = "INSTRUCTIONS.md") -> str:
+        """Загружает выбранный файл системных инструкций."""
+
+        allowed_files = {
+            "INSTRUCTIONS.md",
+            "INSTRUCTIONS_MEDIUM.md",
+        }
+
+        if filename not in allowed_files:
+            raise ValueError("Недопустимый файл инструкций.")
 
         possible_paths = []
 
-        # Путь для собранного приложения PyInstaller.
         if hasattr(sys, "_MEIPASS"):
             possible_paths.append(
-                Path(sys._MEIPASS) / "INSTRUCTIONS.md"
+                Path(sys._MEIPASS) / filename
             )
 
-        # Путь для обычного запуска из исходного проекта.
         project_root = Path(__file__).resolve().parents[2]
-        possible_paths.append(project_root / "INSTRUCTIONS.md")
+        possible_paths.append(project_root / filename)
 
         for path in possible_paths:
             if path.is_file():
@@ -46,11 +52,11 @@ class DeepSeekClient:
                     return instructions
 
                 raise RuntimeError(
-                    "Файл INSTRUCTIONS.md пуст."
+                    f"Файл {filename} пуст."
                 )
 
         raise FileNotFoundError(
-            "Не найден файл INSTRUCTIONS.md."
+            f"Не найден файл {filename}."
         )
 
     @staticmethod
@@ -75,9 +81,15 @@ class DeepSeekClient:
 
         return f"data:{mime_type};base64,{image_data}"
 
-    def analyze_image(self, image_path: str) -> str:
+    def analyze_image(
+        self,
+        image_path: str,
+        instructions_file: str = "INSTRUCTIONS.md",
+    ) -> str:
+        """Анализирует изображение с выбранными инструкциями."""
+
         image_url = self.encode_image(image_path)
-        instructions = self.load_instructions()
+        instructions = self.load_instructions(instructions_file)
 
         headers = {
             "Authorization": f"Bearer {API_KEY}",
@@ -96,10 +108,7 @@ class DeepSeekClient:
                     "content": [
                         {
                             "type": "text",
-                            "text": (
-                                "Проанализируй этот скриншот. "
-                                "Дай краткий и точный итоговый ответ."
-                            ),
+                            "text": "Проанализируй этот скриншот и предоставь ответ согласно системным инструкциям.",
                         },
                         {
                             "type": "image_url",
